@@ -17,10 +17,19 @@ outputs/
 renders/
 runs/
 
-# assets 生成物（source/ 原始素材入库；以下由代码运行时生成，不入库）
+# assets 生成物（由代码运行时生成，不入库）
 assets/*/studio_project/
 assets/*/dataset/
 assets/*/html/
+
+# 版权素材不入库（仓库公开）：官方宝可梦卡拆分层 PNG 与参考截图仅本地保留
+assets/*/source/*
+!assets/*/source/.gitkeep
+assets/*/reference/*
+!assets/*/reference/.gitkeep
+
+# HoloForge 交接包原件（含版权图层与参考图；已按映射迁入 assets/，原件仅本地保留）
+neurofoil/
 
 # torch inductor 编译缓存
 torchinductor_*/

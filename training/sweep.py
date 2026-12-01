@@ -4,6 +4,9 @@
 → 记模型体积，结果写入 CSV。默认在 CPU 上用小训练预算做「快扫」，
 完整 512 分辨率扫描留待后续。
 
+宽度 w 按定稿架构的形状缩放：hidden_dims = (w, w, w//2)
+（基准 w=32 → 32,32,16；SiLU×3 + Sigmoid 不变）。
+
 用法：
   python -m training.sweep --card MegaDiancie --tag sweep
 """
@@ -44,7 +47,7 @@ def main() -> None:
     ap.add_argument("--feat-res", type=int, action="append",
                     help="覆盖默认特征贴图分辨率（可多次）")
     ap.add_argument("--width", type=int, action="append",
-                    help="覆盖默认 MLP 宽度（可多次）")
+                    help="覆盖默认 MLP 基准宽度 w→(w,w,w//2)（可多次）")
     args = ap.parse_args()
 
     layout = CardLayout(args.card, args.root)
@@ -61,7 +64,7 @@ def main() -> None:
     val_ds = load_dataset(val_npz, device)
 
     os.makedirs(os.path.dirname(out_csv) or ".", exist_ok=True)
-    fieldnames = ["feat_res", "width", "n_params", "model_kb",
+    fieldnames = ["feat_res", "width", "hidden_dims", "n_params", "model_kb",
                   "psnr", "ssim", "train_loss",
                   "flops_per_pixel", "cpu_ms_512", "est_mobile_ms_400gflops"]
 
@@ -70,9 +73,10 @@ def main() -> None:
         writer.writeheader()
 
         for feat_res, width in configs:
-            print(f"\n===== 配置 feat={feat_res} width={width} =====", flush=True)
+            hidden_dims = (width, width, max(width // 2, 1))
+            print(f"\n===== 配置 feat={feat_res} hidden={hidden_dims} =====", flush=True)
             r = run_training(
-                train_ds, val_ds, feat_res=feat_res, width=width,
+                train_ds, val_ds, feat_res=feat_res, hidden_dims=hidden_dims,
                 steps=args.steps, lr=args.lr, batch=args.batch,
                 eval_every=args.eval_every, device=device, quiet=True,
             )
@@ -80,6 +84,7 @@ def main() -> None:
             row = {
                 "feat_res": feat_res,
                 "width": width,
+                "hidden_dims": ",".join(str(d) for d in hidden_dims),
                 "n_params": r["n_params"],
                 "model_kb": round(r["model_bytes"] / 1024.0, 1),
                 "psnr": round(r["final_psnr"], 3),

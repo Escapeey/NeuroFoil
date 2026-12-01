@@ -34,6 +34,7 @@ class CardLayout:
         self.card = card
         self.root = Path(root) / card
         self.source = self.root / "source"
+        self.viewer = self.root / "viewer"
         self.html = self.root / "html"
         self.dataset = self.root / "dataset"
         self.outputs = self.root / "outputs"
@@ -57,6 +58,25 @@ class CardLayout:
         """skill 分层素材是否齐备（用于 auto 选择渲染源）。"""
         return self.config_path.exists() and all(
             self.layer_png(n).exists() for n in LAYER_NAMES)
+
+    # --- HoloForge 交接资产（权威 GT，v0.0.4 起优先）---
+    @property
+    def holo_model_json(self) -> Path:
+        return self.viewer / "model" / "model.json"
+
+    @property
+    def holo_effect_json(self) -> Path:
+        return self.viewer / "effect" / "voronoi-laser.json"
+
+    def has_holo_assets(self) -> bool:
+        """HoloForge 交接资产是否齐备（model.json + effect.json + subject/background 图层）。
+
+        齐备则 auto 优先用 ``holo_gt``（front.glsl 逐像素移植），替代旧 skill 猜测模型。
+        text/frame 可选（缺失 → 合成恒等），不纳入齐备判定。
+        """
+        return (self.holo_model_json.exists() and self.holo_effect_json.exists()
+                and self.layer_png("subject").exists()
+                and self.layer_png("background").exists())
 
     # --- dataset 产物 ---
     @property

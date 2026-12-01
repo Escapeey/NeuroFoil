@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "mega-diancie",
+  "title": "超级蒂安希",
+  "subtitle": "宝可梦 · 蒂安希超级进化",
+  "technique": "钻石风暴",
+  "tagline": "粉钻之力 · 闪耀全场",
+  "edition": "001 / 001",
+  "collection": "宝可梦全息典藏",
+  "description": "超级蒂安希的粉钻光彩，多层镭射闪卡。",
+  "order": 1,
+  "geometry": {
+    "file": "card.glb",
+    "width": 6.3,
+    "height": 9.45,
+    "thickness": 0.045,
+    "radius": 0.2
+  },
+  "roles": [
+    "web_front",
+    "web_edge",
+    "web_back",
+    "web_gold"
+  ],
+  "layers": {
+    "subject": "layers/subject.png",
+    "background": "layers/background.png",
+    "lineart": "layers/lineart.png",
+    "back": "layers/back.png"
+  },
+  "backPrint": true,
+  "size": [
+    1248,
+    1744
+  ],
+  "parallax": {
+    "subjectScale": 1.25,
+    "subjectDepth": 0.4,
+    "backgroundDepth": -0.1
+  },
+  "safeArea": {
+    "scale": 1.12,
+    "offset": [
+      -0.06,
+      -0.085
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 写产物；也可用 --train-npz / --val-npz / --out 显式覆盖。
 
 用法（也可被 sweep 以函数形式调用）：
-  python -m training.train --card MegaDiancie --feat-res 64 --width 32 \
+  python -m training.train --card MegaDiancie --feat-res 64 --hidden-dims 32,32,16 \
       --steps 2000 --tag demo
 """
 
@@ -22,35 +22,33 @@ import torch.nn.functional as F
 from dataset_export.layout import CardLayout
 
 from .metrics import psnr, ssim
-from .model import NeuralCard, make_uv_grid
+from .model import DEFAULT_HIDDEN_DIMS, NeuralCard
 from .pixel_dataset import PixelDataset, load_dataset
 
 
 def render_frame(model: NeuralCard, theta_n: float, phi_n: float,
-                 res: int, device: torch.device) -> np.ndarray:
-    """渲染整帧为 numpy float (res, res, 4)。"""
+                 h: int, w: int, device: torch.device) -> np.ndarray:
+    """渲染整帧为 numpy float (h, w, 4)；走整帧 conv 路径（model.render）。
+
+    uv 朝向 v=1 在顶（与 GT 一致）；张量建在模型所在设备上，device 参数保留兼容。
+    """
     model.eval()
-    uv = make_uv_grid(res).to(device)
-    angle = torch.tensor([theta_n, phi_n], dtype=uv.dtype, device=device)
-    with torch.no_grad():
-        rgba = model(uv, angle).reshape(res, res, 4).cpu().numpy()
-    return rgba
+    return model.render(theta_n, phi_n, size=(w, h)).cpu().numpy()
 
 
 def evaluate(model: NeuralCard, ds: PixelDataset, device: torch.device,
              max_frames: int | None = None) -> dict:
     """在验证集整帧渲染并计算 PSNR / SSIM（RGB 通道）。"""
     model.eval()
-    angles_deg = ds.angles_norm.cpu().numpy() * 45.0
-    images = (ds.images_flat.reshape(ds.n_frames, ds.res, ds.res, 4)
-              .cpu().numpy())  # float [0,1]
+    images = (ds.images_flat.reshape(ds.n_frames, ds.h, ds.w, 4)
+              .cpu().numpy())  # uint8（原生存储），逐帧惰性转 float
     n = ds.n_frames if max_frames is None else min(ds.n_frames, max_frames)
     ps, ss = [], []
     with torch.no_grad():
         for i in range(n):
             th_n, ph_n = ds.angles_norm[i].tolist()
-            pred = render_frame(model, th_n, ph_n, ds.res, device)
-            gt = images[i]
+            pred = render_frame(model, th_n, ph_n, ds.h, ds.w, device)
+            gt = images[i].astype(np.float32) / 255.0
             ps.append(psnr(gt, pred))
             ss.append(ssim(gt, pred))
     return {
@@ -62,15 +60,14 @@ def evaluate(model: NeuralCard, ds: PixelDataset, device: torch.device,
 
 
 def run_training(train_ds: PixelDataset, val_ds: PixelDataset,
-                 feat_res: int, width: int, n_hidden: int = 2, act: str = "relu",
+                 feat_res: int, hidden_dims: tuple[int, ...] = DEFAULT_HIDDEN_DIMS,
                  fourier_octaves: int = 0, steps: int = 2000, lr: float = 1e-3,
                  batch: int = 8192, eval_every: int = 500, seed: int = 0,
                  device: torch.device = None, quiet: bool = False) -> dict:
     """训练并返回最终指标。"""
     device = device or torch.device("cpu")
     torch.manual_seed(seed)
-    model = NeuralCard(feat_res=feat_res, mlp_width=width,
-                       n_hidden=n_hidden, act=act,
+    model = NeuralCard(feat_res=feat_res, hidden_dims=hidden_dims,
                        fourier_octaves=fourier_octaves).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     rng = torch.Generator(device=device).manual_seed(seed)
@@ -103,7 +100,7 @@ def run_training(train_ds: PixelDataset, val_ds: PixelDataset,
     return {
         "model": model,
         "feat_res": feat_res,
-        "width": width,
+        "hidden_dims": list(model.hidden_dims),
         "n_params": model.n_params(),
         "model_bytes": model.model_bytes(),
         "final_psnr": final["psnr_mean"],
@@ -124,8 +121,8 @@ def main() -> None:
     ap.add_argument("--val-npz", default=None, help="覆盖默认验证集路径")
     ap.add_argument("--out", default=None, help="覆盖默认产物目录")
     ap.add_argument("--feat-res", type=int, default=64)
-    ap.add_argument("--width", type=int, default=32)
-    ap.add_argument("--n-hidden", type=int, default=2)
+    ap.add_argument("--hidden-dims", default="32,32,16",
+                    help="隐藏层宽度（逗号分隔）；默认 32,32,16 = 用户定稿架构")
     ap.add_argument("--fourier-octaves", type=int, default=0,
                     help="uv 傅里叶位置编码八度数（0=冻结 8 入参）")
     ap.add_argument("--steps", type=int, default=2000)
@@ -144,9 +141,10 @@ def main() -> None:
     train_ds = load_dataset(train_npz, device)
     val_ds = load_dataset(val_npz, device)
 
+    hidden_dims = tuple(int(s) for s in args.hidden_dims.split(","))
     result = run_training(
         train_ds, val_ds,
-        feat_res=args.feat_res, width=args.width, n_hidden=args.n_hidden,
+        feat_res=args.feat_res, hidden_dims=hidden_dims,
         fourier_octaves=args.fourier_octaves,
         steps=args.steps, lr=args.lr, batch=args.batch,
         eval_every=args.eval_every, seed=args.seed, device=device,
@@ -163,7 +161,7 @@ def main() -> None:
             json.dump({
                 "card": args.card,
                 "feat_res": result["feat_res"],
-                "width": result["width"],
+                "hidden_dims": result["hidden_dims"],
                 "fourier_octaves": args.fourier_octaves,
                 "n_params": result["n_params"],
                 "model_bytes": result["model_bytes"],

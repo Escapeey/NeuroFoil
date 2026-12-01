@@ -36,7 +36,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--card", default="MegaDiancie")
     ap.add_argument("--root", default="assets")
-    ap.add_argument("--source", default="auto", choices=["auto", "skill", "synthetic"])
+    ap.add_argument("--source", default="auto", choices=["auto", "holo", "skill", "synthetic"])
     ap.add_argument("--angles", default="0,0;-40,-30;0,0;40,30",
                     help="分号分隔的视角列表，如 \"0,0;-40,-30;40,30\"")
     ap.add_argument("--res", type=int, default=256)

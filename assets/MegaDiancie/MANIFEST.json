@@ -1,0 +1,343 @@
+{
+  "handoffVersion": 3.2,
+  "revisionOfHandoff": "v3.2 包原地重生成（交接协议版本不变，模型元数据修订）",
+  "generatedAt": "2026-11-30T09:31:02.566Z",
+  "producer": {
+    "repo": "HoloForge (https://github.com/Escapeey/HoloForge.git)",
+    "localPath": "holo-card-studio",
+    "commit": "3ff51377483cc6a63c6cbb4c7f7b887f56a048b9",
+    "tag": "v0.3.5",
+    "branch": "main"
+  },
+  "model": "mega-diancie",
+  "effect": "voronoi-laser",
+  "captureMode": "front-facing",
+  "uViewFormula": "normalize(-sin(yaw), sin(pitch), cos(yaw)*cos(pitch))",
+  "threeVersion": "0.180.0",
+  "fileCount": 54,
+  "files": {
+    "docs/architecture.md": "bffa68ad081f11ca3776f6380bafca8484581d7befed02e356c99113ca130dfc",
+    "docs/card-json.md": "66d9067e027448121740a8e83476f09d393b421486326d9381ba1ec0f3b518f3",
+    "docs/effect-json.md": "b485222381fa4c6fddda2229c916b1772754f602694c8546e7dc2853b091efc6",
+    "effect/voronoi-laser.json": "b3f112e5e0683c4d9108aa13212e3141f67fe7596e6b42a9015933fc155e6fc9",
+    "model/card.glb": "07b8a19c8a3caaebc7b957bf5e7d51cd864a00c8f3c241e5863d75fd8cb6d14e",
+    "model/layers/back.png": "34b4d020eb5a4c2a23cc224e90a862da7cdad7b460ba5ff3111fdbce7de639fc",
+    "model/layers/background.png": "b2d970ebd725caf56b633d298e22db0447d21c7d18b12e6087ef51700d67e73e",
+    "model/layers/lineart.png": "865d3e7e6c717ddf3bb5690c615fd2c4a795d75c38d45d4ee71de83525278092",
+    "model/layers/subject.png": "d5b5bc331fa19c459f8a9270ae59a6124a054616508b67b14529911ea25ebacd",
+    "model/model.json": "e899620da8d57a084d94cffb721f40782b6f7e8f93dcb6f3fc1e8f79e71c0987",
+    "reference/bloom-off/pose-00_y0_p0.png": "8bc0da768d15f0f2f765188d0bd5a22959a5512bfeefd65e39a46742e5006d69",
+    "reference/bloom-off/pose-01_y45_p0.png": "5784089e752516d678c2b1708d527cb56a5da5fb89aadca18e69b948a7a15914",
+    "reference/bloom-off/pose-02_y-45_p0.png": "f4781e9c4ae4882902233e8a3c9e97fdbf2c875e4aa86d6cd06f0f05dff17601",
+    "reference/bloom-off/pose-03_y0_p30.png": "3bfb17fe9df7bc61ed42808b55d0aa2d0859d7e492e1da72d1c6e059c1836495",
+    "reference/bloom-off/pose-04_y0_p-30.png": "ce597e4ba0036bfe577b8b4ed49961dcb771411e63d54e8a477d8af47c19df2d",
+    "reference/bloom-off/pose-05_y45_p30.png": "7f826b8f58ed1cdde3e68316f5fa9cae729536306764586ff3f4df6d300a2ce0",
+    "reference/bloom-off/pose-06_y45_p-30.png": "790f34392e1693af64255e715558f84e54467515e56aeb7aeaf8c235f3208cb5",
+    "reference/bloom-off/pose-07_y-45_p30.png": "b7aab924832f92848199e7529dc32ce8aab3183b4c5a20783418591f01f2b674",
+    "reference/bloom-off/pose-08_y-45_p-30.png": "c5a07fde9da008e90fc55d2a93d35adaf8c3f4dfde0665cbd9e700d870f2be3b",
+    "reference/bloom-off/pose-09_y22.5_p15.png": "83e5d58ef4a43e0efbcc65f3c7071fa439432b06d499cd24158e7614356306a0",
+    "reference/bloom-off/pose-10_y22.5_p-15.png": "450850649f4f66b1f26fc4a04786668d43da1570642b0b0b5b601a68657d7868",
+    "reference/bloom-off/pose-11_y-22.5_p15.png": "1c24dcc3008433565a826e2b2c83293fe3f296b8601d1a6ce5a7a37bd0001786",
+    "reference/bloom-off/pose-12_y-22.5_p-15.png": "be532479c547b7ffb547d8b578ae5d0da849e4479468e64a936171ba63200bf8",
+    "reference/bloom-on/pose-00_y0_p0.png": "ab3a6b04d1cc4a57e1282a6aee467dcc88e14d78de52eb1e8d9ce60f45b2212a",
+    "reference/bloom-on/pose-01_y45_p0.png": "cc0a267e4c533150733162394c8e772e50ffc261afe0cac09969474f9bfbc5b1",
+    "reference/bloom-on/pose-02_y-45_p0.png": "f17dd7ef0c91c7f1fa60db0b5f5f84e68b03563aa37b7e86e7671dad82ec163c",
+    "reference/bloom-on/pose-03_y0_p30.png": "991a3d865022e99809d9dfd97792930271935695d1c210b5e39b0ea07cf737aa",
+    "reference/bloom-on/pose-04_y0_p-30.png": "af3a68ff577d21b1c3148c8b1af7da8e6321e79010f3bc1a7e00b550017c084d",
+    "reference/bloom-on/pose-05_y45_p30.png": "05742ab7ba6893aa132378599c30db1d47b19abb3cb9c9244bc260aa48f99409",
+    "reference/bloom-on/pose-06_y45_p-30.png": "ae4411f77b70f53c45f0c9fac804d808b3d6de66a35c5c43945427d6cc0d789b",
+    "reference/bloom-on/pose-07_y-45_p30.png": "3be21b686f9310546cb9f251e402ff9f0ec8895cebb6756bfeb1fcb626b2621f",
+    "reference/bloom-on/pose-08_y-45_p-30.png": "b632999559d85cab0727d0420afe9b3399165919d143c652593deb0cb6051c47",
+    "reference/bloom-on/pose-09_y22.5_p15.png": "d6d12b3535448d7aefba8c094afae6349e4413b2d85a8cc2ac2ded60d21ce5bc",
+    "reference/bloom-on/pose-10_y22.5_p-15.png": "cb4d2db17cffc56ca6223c4b088930a641cf3a9c0b3d27e1083b7e03fe80b927",
+    "reference/bloom-on/pose-11_y-22.5_p15.png": "5ece961f73d6628e0802268d1a6f5d2b07560e0f98f71e8b34c717f8537e1a78",
+    "reference/bloom-on/pose-12_y-22.5_p-15.png": "7179a87f378e80e40e9539e77e050bb1a1534029def9459bf8b3618fbad8f803",
+    "reference/poses.json": "2cead615bac8790cfaf788e4a4518bdf2e54fbda167bc51392895986d0c8d41a",
+    "reference/README.md": "8624c03b7b7b4745473a6c2f335cac87531feaf602be85e30cc19fa41b66910e",
+    "shader/compiled/back.glsl": "d0e6ace651dc7672d5e4daf8202cb06b557f6bd08f4a91455f15df6383e7c076",
+    "shader/compiled/edge.glsl": "3e806c3424dc445955432c10c95477fe5f56a2088518e6f53eda3ff83b0e54c4",
+    "shader/compiled/front.glsl": "b3011d93b9f6a6e13f1f0bc26e6dbceb075a71ad3328725e73e0bf9e588240df",
+    "shader/compiled/vertex.glsl": "943c65e0c5493f86783e679ae829372fe8f5a00b9a3b35b44d26ff58f1c13ced",
+    "shader/dump.mjs": "e1ec00a319146f888f29e006608cb699b660a13b39d931bca4f7de038357c9f5",
+    "shader/SEMANTICS.md": "0b581b0292505024d7d63123eea7bc93ee8b09b07ffda8a6ab4ec27a7575f8c8",
+    "viewer/demo/index.html": "79162124ea7829e08a40d4875f69e6cf5362f0ac8ec9ca4ec5e53b2c90344918",
+    "viewer/demo/package-lock.json": "6afd71df9c1a32751dc40fd0674f8c2fe7fc1b6508fab657f292385b9fd48738",
+    "viewer/demo/package.json": "811be245dc2f69b657f8575f1842f9f23d9df8755e887a498c74013149645a1c",
+    "viewer/demo/server.mjs": "9023ad0413172c5d6f93a01dc625be7a5d3b4d067439903a8e0b6ff6e253765b",
+    "viewer/demo/src/effects/compile.js": "349514221dde7beb3fc8146d46b12cdc91e16dab85610ab548b0635c062d1287",
+    "viewer/demo/src/main.js": "92721e325eac54c64aa896f104620517ce0cc6e296abb93cb387efe7a41117d0",
+    "viewer/demo/style.css": "838c0cc0f06cf50bb7229eace5603ea2c838e30d354822a650c0e46a094c0134",
+    "viewer/README.md": "1c3ca885501ebec38a264d17c8cc009a69718a0c2f7eb98898f4300aa0e168e8",
+    "viewer/tests/effects-compile.test.mjs": "32c8efdcbd121c5264f78b9d85a9e51a446e1fb892a6c4e05b5c5c22f380215e",
+    "viewer/tests/viewer-switch.test.mjs": "f9ef8252827294b0c5f756229c8248d03a53082dee686b5eb04dd9f1bc4f2861"
+  },
+  "revision": {
+    "kind": "single-parameter",
+    "parameter": "model.parallax.backgroundDepth",
+    "from": -0.25,
+    "to": -0.1,
+    "scope": "仅 mega-diancie 模型；特效包与四份 compiled GLSL 零改动",
+    "repoVersion": "v0.3.5（bugfix；assets/mega-diancie/card.json + 重建 models/mega-diancie + docs/archive/version/v0-3-5.md + CHANGELOG + README，单 commit + tag）",
+    "motivation": "front.glsl 背景采样 texture2D(tBackground, clamp(bu,0.,1.)) 在大角度下 clamp-to-edge，产生沿卡面边缘的横向拉丝；偏移 offset_x = 0.14·|bgDepth|·tan(yaw)/cos(pitch)，|bgDepth| 0.25→0.1 把偏移收窄 60%",
+    "modelJsonDelta": "全文仅 1 行不同（\"backgroundDepth\": -0.25 → -0.1）；把该值改回 −0.25 后与 r1 包 model.json 深度相等（已证）",
+    "glbDelta": "BIN 块（顶点/索引/材质绑定）与 r1 逐字节相同（Buffer.equals）；JSON 块除 asset.generator（holo-card-studio → holoforge，仓库改名）外完全相同",
+    "shaderDelta": "无。effect/voronoi-laser.json、compiled/{vertex,front,edge,back}.glsl、dump.mjs 与 v0.3.4 包逐字节相同（哈希已核对）",
+    "clampBand": {
+      "faceWidthPx": 340,
+      "faceSpanX": [
+        189,
+        528
+      ],
+      "clampStartOld": 517.1,
+      "clampStartNew": 524.2,
+      "edgeBevelX": [
+        522,
+        524
+      ],
+      "goldRingX": [
+        525,
+        527
+      ],
+      "visibleFlatBandYaw45Pitch0Right": {
+        "old": 4,
+        "new": 0,
+        "oldColumns": [
+          518,
+          521
+        ],
+        "oldMeanAbsDx": "<=0.05/通道",
+        "newMeanAbsDx": "14–16/通道"
+      },
+      "caveat": "探测器只在箔面场饱和且 sweep=0 处才能测出平坦带（箔面场/扫光用原始 uv，不吃视差），其余姿态新旧都读 0 → 这是定点抽查，不是通用带宽测量。拉丝在数学上并未消除，只是收窄并藏进 edge 倒角与 gold 环之下。"
+    }
+  },
+  "migration": {
+    "supersedes": "v0.3.4 产出的同名包（handoffVersion 3.2, knee 0.55, bgDepth −0.25, producer 762b926/v0.3.4）",
+    "unchangedFromPrev": [
+      "docs/architecture.md",
+      "docs/card-json.md",
+      "docs/effect-json.md",
+      "effect/voronoi-laser.json",
+      "model/layers/back.png",
+      "model/layers/background.png",
+      "model/layers/lineart.png",
+      "model/layers/subject.png",
+      "reference/bloom-off/pose-00_y0_p0.png",
+      "reference/bloom-on/pose-00_y0_p0.png",
+      "shader/compiled/back.glsl",
+      "shader/compiled/edge.glsl",
+      "shader/compiled/front.glsl",
+      "shader/compiled/vertex.glsl",
+      "shader/dump.mjs",
+      "viewer/demo/index.html",
+      "viewer/demo/package-lock.json",
+      "viewer/demo/package.json",
+      "viewer/demo/server.mjs",
+      "viewer/demo/src/effects/compile.js",
+      "viewer/demo/src/main.js",
+      "viewer/demo/style.css",
+      "viewer/README.md",
+      "viewer/tests/effects-compile.test.mjs",
+      "viewer/tests/viewer-switch.test.mjs"
+    ],
+    "changedFromPrev": [
+      "model/card.glb",
+      "model/model.json",
+      "reference/bloom-off/pose-01_y45_p0.png",
+      "reference/bloom-off/pose-02_y-45_p0.png",
+      "reference/bloom-off/pose-03_y0_p30.png",
+      "reference/bloom-off/pose-04_y0_p-30.png",
+      "reference/bloom-off/pose-05_y45_p30.png",
+      "reference/bloom-off/pose-06_y45_p-30.png",
+      "reference/bloom-off/pose-07_y-45_p30.png",
+      "reference/bloom-off/pose-08_y-45_p-30.png",
+      "reference/bloom-off/pose-09_y22.5_p15.png",
+      "reference/bloom-off/pose-10_y22.5_p-15.png",
+      "reference/bloom-off/pose-11_y-22.5_p15.png",
+      "reference/bloom-off/pose-12_y-22.5_p-15.png",
+      "reference/bloom-on/pose-01_y45_p0.png",
+      "reference/bloom-on/pose-02_y-45_p0.png",
+      "reference/bloom-on/pose-03_y0_p30.png",
+      "reference/bloom-on/pose-04_y0_p-30.png",
+      "reference/bloom-on/pose-05_y45_p30.png",
+      "reference/bloom-on/pose-06_y45_p-30.png",
+      "reference/bloom-on/pose-07_y-45_p30.png",
+      "reference/bloom-on/pose-08_y-45_p-30.png",
+      "reference/bloom-on/pose-09_y22.5_p15.png",
+      "reference/bloom-on/pose-10_y22.5_p-15.png",
+      "reference/bloom-on/pose-11_y-22.5_p15.png",
+      "reference/bloom-on/pose-12_y-22.5_p-15.png",
+      "reference/poses.json",
+      "reference/README.md",
+      "shader/SEMANTICS.md"
+    ],
+    "addedVsPrev": [],
+    "removedVsPrev": [],
+    "unchangedFromR1": [
+      "docs/architecture.md",
+      "docs/card-json.md",
+      "docs/effect-json.md",
+      "model/layers/back.png",
+      "model/layers/background.png",
+      "model/layers/lineart.png",
+      "model/layers/subject.png",
+      "shader/compiled/vertex.glsl",
+      "viewer/demo/index.html",
+      "viewer/demo/package-lock.json",
+      "viewer/demo/package.json",
+      "viewer/demo/server.mjs",
+      "viewer/demo/src/effects/compile.js",
+      "viewer/demo/src/main.js",
+      "viewer/demo/style.css",
+      "viewer/README.md",
+      "viewer/tests/effects-compile.test.mjs",
+      "viewer/tests/viewer-switch.test.mjs"
+    ],
+    "changedFromR1": [
+      "model/card.glb",
+      "model/model.json"
+    ],
+    "stalePackages": [
+      "handoff/neurofoil（r1，classic-holo）：model 仍为 bgDepth −0.25，本次未重生成",
+      "handoff/neurofoil-voronoi（v3.1，knee 0.7）：model 仍为 bgDepth −0.25，本次未重生成"
+    ],
+    "note": "全量 54 文件包。相对 v0.3.4 旧包：改 29 文件（model.json + card.glb + poses.json + 24 张参考图 + SEMANTICS.md + reference/README.md），未变 25 文件（effect 1 + compiled 4 + dump.mjs + 图层 4 + viewer/docs 13 + pose-00 两张 PNG），无新增无删除。pose-00（yaw0/pitch0 → 视差偏移恒 0）两种 bloom 下逐字节相同，是「只改背景视差」的最强证据。GT 校验必须整包切换基线，不能只换 model.json。",
+    "glbHashWarning": "card.glb 因 asset.generator 改名，整文件 SHA-256 不再与 r1 / v3.1 包相等。若用整文件哈希做「几何未变」判据会误报；请比对 GLB 的 BIN 块，或忽略 asset.generator 后比对 JSON 块（本包已如此验证）。"
+  },
+  "acceptance": {
+    "referenceImages": 26,
+    "poses": 13,
+    "uViewMaxClosedFormError": 0,
+    "uViewIdenticalToPrev": "26/26 张逐张 uView 与 v0.3.4 / v3.1 包完全相同（角度未变）；poses.json 因记录 uBgDepth=−0.1 而不再与旧包逐字节相同",
+    "referencePngChanged": "24/26 张与旧包逐字节不同；pose-00_y0_p0.png（bloom-on / bloom-off）逐字节相同",
+    "geometryProbe": {
+      "method": "运行时把全部 mesh 换黑色 MeshBasicMaterial（借用 gold 材质构造器），逐姿态取轮廓掩码与仅-gold 掩码；不改交付文件、不产生额外交付图",
+      "silhouettePixels": 172952,
+      "silhouetteBBox": [
+        189,
+        51,
+        528,
+        559
+      ],
+      "goldPixels": 1330,
+      "goldInnerPixelsAfter1pxErosion": 0,
+      "maskDiffAcross13Poses": 0,
+      "goldMaskDiffAcross13Poses": 0,
+      "identicalToPrev": "几何掩码/bbox/gold 像素数与 v0.3.4 包实测完全相同（几何与视差无关）"
+    },
+    "bloomOffPixelCheck": {
+      "outsideGeometryDiff": 0,
+      "goldExpectedSRGB": [
+        224,
+        209,
+        173
+      ],
+      "goldLinear": [
+        0.749,
+        0.6353,
+        0.4196
+      ],
+      "goldExactColorIntersection": 1330,
+      "goldExactColorUnion": 1332,
+      "goldExactColorConstant": "交集 1330 px（= pose-00 全集）在 13 张中颜色与位置完全一致",
+      "goldExactColorExceptions": [
+        {
+          "file": "pose-01_y45_p0.png",
+          "xy": [
+            416,
+            271
+          ]
+        },
+        {
+          "file": "pose-03_y0_p30.png",
+          "xy": [
+            304,
+            159
+          ]
+        }
+      ],
+      "goldExactDiffRange": [
+        0,
+        1
+      ],
+      "goldExceptionCause": "gold 环带仅 1 px 宽，这 2 个像素各只在 1 张里额外命中精确金色，是抗锯齿与随姿态变色的 edge 环带混合的结果；几何位置不变",
+      "goldInnerAssertionIsVacuous": "⚠️ 金环只有 1 px 宽，腐蚀 1 px 后内部 0 px → goldInnerDiff 恒为 0，「金边内部逐像素恒定」是空口径、不构成保证。有效口径是精确金色集合（逐张差 0–1 px）。",
+      "edgeBoundaryColorDiffRange": [
+        240,
+        810
+      ],
+      "interiorDiffRange": [
+        166540,
+        167872
+      ],
+      "totalDiffRange": [
+        166780,
+        168682
+      ],
+      "meanAbsPerDiffChannelRange": [
+        22.574,
+        29.78
+      ]
+    },
+    "bloomOnPixelCheck": {
+      "outsideGeometryDiff": 0,
+      "goldExactDiffRange": [
+        264,
+        1097
+      ],
+      "edgeBoundaryColorDiffRange": [
+        366,
+        1025
+      ],
+      "interiorDiffRange": [
+        167234,
+        169648
+      ],
+      "conclusion": "辉光随亮区移动属屏幕空间后处理设计；逐像素恒定性验收以 bloom-off 为 GT（D3）"
+    },
+    "migrationPixelCheck": {
+      "pose00DiffTotal": {
+        "bloomOff": 0,
+        "bloomOn": 0
+      },
+      "otherPosesAllChanged": "12/12（两种 bloom 各自）",
+      "bloomOffDiffTotalRange": [
+        136576,
+        139676
+      ],
+      "bloomOffMeanAbsRange": [
+        17.357,
+        23.066
+      ],
+      "bloomOnDiffTotalRange": [
+        138868,
+        142211
+      ],
+      "bloomOffOutsideGeometry": 0,
+      "conclusion": "bloom-off 迁移差异全部落在几何轮廓内（轮廓外 0/12），几何掩码零变化 → 本次只改背景视差"
+    },
+    "shaderByteMatch": "浏览器实际绑定 vertex/front/edge/back 与 shader/compiled/*.glsl 逐字节一致（CDP 读取 material.vertexShader/fragmentShader）",
+    "bloomOffGlslIdentity": "Node 侧 compileEffect(voronoi-laser) 与 compileEffect({...voronoi, bloom.strength:0}) 的 vertex/front/edge/back 逐字节相同，且等于包内 compiled/*.glsl",
+    "rebake": "包内 node shader/dump.mjs 重烘 == 包内 compiled；仓库 HEAD compile.js 交叉编译 == 包内 compiled（vertex/front/edge/back 四份）",
+    "kneeLiteralCount": "front/edge/back.glsl 各 1 处 smoothstep(0.,0.55,，0 处旧膝点 smoothstep(0.,0.7,",
+    "forbiddenItems": "无 certs/node_modules/tools/_archive/assets/*.log/card.blend；effect/ 仅 voronoi-laser.json；不含其他模型",
+    "repoHeadClean": "handoff/ 经 .git/info/exclude 本地保留；仓库 HEAD 无残留改动（临时沙箱与 bloom-off 等价包均已删除）",
+    "repoSuites": "编译 33/33、静态服务 24/24、切换 22/22（3 模型 × 6 特效）、调参 18/18 全绿（v0.3.5 烘焙时跑）"
+  },
+  "notes": [
+    "本次唯一渲染改动：mega-diancie 的 model.parallax.backgroundDepth −0.25 → −0.1（仓库 v0.3.5）。特效包、四份 compiled GLSL、dump.mjs、compile.js、viewer 快照、4 张图层 PNG 全部逐字节未变（哈希逐一核对）。card.glb 的 BIN 块逐字节未变，仅 asset.generator 随仓库改名。",
+    "「只改背景视差」的证明链：(a) pose-00（yaw0/pitch0 → 视差偏移恒 0）两种 bloom 下逐像素完全相同；(b) 其余 12 姿态全变；(c) bloom-off 迁移差异全部在几何轮廓内（轮廓外 0/12）；(d) 13 姿态几何掩码/bbox/gold 像素数与旧包完全相同；(e) 四份 GLSL + dump.mjs + effect.json 与旧包逐字节相同。",
+    "拉丝收窄实测（定点抽查，非通用测量）：bloom-off yaw45/pitch0 右缘可见平坦带 4 px（x518–521，逐列平均 |dx| ≤0.05/通道）→ 0 px（|dx| 14–16，与卡面内部同量级）。卡面正面横跨 x∈[189,528]（340 px），clamp 带起点 517.1 → 524.2，落进 edge 倒角（522–524）与 gold 环（525–527）之下。其余姿态四缘新旧都读 0——探测器只在箔面场饱和且 sweep=0 处生效（箔面场/扫光用原始 uv，不吃视差）。拉丝并未从数学上消除。",
+    "poses.json 变化口径：parallax.backgroundDepth 与 26 条 captures[].parallax.uBgDepth 记为 −0.1，因此不再与 v3.1/v3.2 包逐字节相同；但 26 张逐张 uView 与旧包完全一致（闭式误差 0.000e+0），可据此区分「角度没变、视差变了」。",
+    "viewer 快照仍沿用 r1（718×611 画廊布局 + text 缺省回退补丁），未用 HEAD demo：HEAD 的 main.js 改动只是调参 UI，其单屏布局会改变画布尺寸，换快照会破坏与旧参考图的同口径比较。viewer/demo/index.html 里 #bg-depth 的 value=\"-0.25\" 只是 HTML 初值占位——main.js:120 的 syncParallaxSliders() 在载入 model.json 后按 uniform 回写滑杆与读数，实际生效值为 −0.1，无需改 viewer（故 viewer/ 与 r1 逐字节相同）。",
+    "docs/ 与 viewer/ 沿用 r1 快照，其中 docs/card-json.md 写的 backgroundDepth 缺省 −0.25 是**卡片 JSON 的字段缺省值**（loader 的 ?? 兜底），不是本模型的取值；本模型 model.json 显式写 −0.1。为保住与 r1 的逐字节快照关系，这两处文档未改。",
+    "金边恒定性口径（本次更精确 + 勘误）：13 张 bloom-off 的精确 sRGB [224,209,173] 像素集交集 = 1330 px（= pose-00 全集），并集 = 1332 px；2 个偏离像素各只在 1 张里出现（pose-01 [416,271]、pose-03 [304,159]），均为 1 px 宽金环与变色 edge 环带的抗锯齿混合。⚠️ 旧包 MANIFEST 把「金边内部逐像素恒定（goldInnerDiff=0）」列为验收项，实为空口径：金环 1 px 宽、腐蚀 1 px 后内部 0 px，该断言恒真、不构成保证。有效口径为精确色集合差 0–1 px。",
+    "偏差沿用 neurofoil-voronoi（逐条仍然成立）：D2 强度 = 0.7（voronoi-laser 的 intensity.default，非 classic-holo 的 0.65）；D3 bloom-off 13 张为 GT（strength=0 等价包，GLSL 与开 bloom 逐字节一致，采后已删除）；D4 pitch 维持 ±30、yaw ±45，13 姿态不变；edge.source=\"field\" → 卡边环带颜色按设计随 uView 变化（几何逐像素固定、颜色不固定）；交付模型无文字层（model.json 的 layers 无 text、layers/ 无 text.png，仓库 HEAD 仍含），viewer 的 loadLayers 对缺省 text 回退 dummyClear。",
+    "文档偏差（有意）：本次为模型元数据修订，交接协议版本仍为 v3.2（knee 0.55 未动）。reference/README.md 新增「v0.3.5 重采说明」并把旧「v3.2 重采说明」标为历史；SEMANTICS.md 更新版本溯源、§1 uBgDepth 取值、§3 新增 clamp 拉丝说明、§11 新增「相对 v0.3.4 包的全部差异」表并把 v3.1 对照表标为历史、§13 实测数字重测。两文件的实测像素统计均已按新包重测。",
+    "另两个交接包未同步：handoff/neurofoil（r1）与 handoff/neurofoil-voronoi（v3.1）仍是 bgDepth −0.25 的旧模型，本次未重生成。以本包为准。",
+    "入库方式：handoff/ 经 .git/info/exclude 仅本地保留，交接包本身不入库、不触发版本变更。本次 bgDepth 修订已烘焙进仓库 → v0.3.5（commit 3ff5137，单 commit + annotated tag），含 assets/mega-diancie/card.json、重建的 models/mega-diancie、docs/archive/version/v0-3-5.md、CHANGELOG、README；本包 producer 锚定该 tag。推送 v0.3.3 + v0.3.4 + v0.3.5 到 GitHub 待用户确认（超时需 VPN）。",
+    "采集环境：无头 Chrome + SwiftShader（--use-angle=swiftshader），导航前 Emulation.setEmulatedMedia prefers-reduced-motion=reduce → uTime=0、ease=1；画布 718×611、pixelRatio=1、zoom=1；相机 ortho halfH=5.67 pos=(0,0,20)；视差 1.25/0.4/−0.1、安全区 scale 1.12 offset [−0.06,−0.085]（model.json 初值）。姿态驱动 = v3.1 方法 A（合成 DeviceOrientationEvent，零代码改动）：点击 #gyro → 基准事件 {beta:0,gamma:0} → 每姿态 {beta:sign(p)*(|p|+1.5), gamma:sign(y)*(|y|+1.5)} 补偿 1.5° 死区 → 等 4 rAF → 断言 root 旋转全 0/uTime=0/uFoil=0.7/uView 闭式误差≤1e-6/模长 1/画布与 pixelRatio → canvas.toDataURL。26/26 张实测闭式误差 0.000e+0，无 shader 编译/链接错误。采集脚本相对 v3.2 仅改沙箱路径/输出前缀/视差断言（并新增 bgDepth=−0.1 与无 text 层两条前置断言），配方逐条未改。",
+    "复现：node shader/dump.mjs 重烘 compiled/*.glsl（与包内逐字节一致，已核对；仓库 HEAD compile.js 交叉编译亦一致）；viewer/ 快照恢复运行见 viewer/README.md（npm install 后 node demo/server.mjs，模型放 ../models、特效放 ../effects）。参考图重采配方见 reference/README.md。",
+    "遗留：真实 GPU / 手机实机观感确认（本次为 SwiftShader 软件渲染）；证书 SAN 未含热点 IP（本地文件改动，不触发版本变更）；卡面品牌文字未改（属卡片身份，只在模型重建时按用户意愿更新）；r1 与 v3.1 两包未同步重生成。"
+  ]
+}

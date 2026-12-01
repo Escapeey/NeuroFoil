@@ -1,5 +1,11 @@
 """基于 holo-card-studio 分层素材的真实 GT 渲染器。
 
+.. deprecated:: v0.0.4
+   本模块是**猜测模型**（透视相机 + 解析 foil/sparkle 近似），已被 ``holo_gt``
+   （HoloForge 权威 ``front.glsl`` 逐像素移植）取代。``api.make_renderer`` 的 auto/holo
+   源对 HoloForge 交接资产改用 ``holo_gt``；本模块仅保留给旧式 skill 素材
+   （``source/card-config.json`` + 四层 PNG）的 ``--source skill`` 回退路径。
+
 读取 assets/<card>/source/ 下的四层透明 PNG（background / subject / lineart / text）
 与 card-config.json 的深度参数，用与合成渲染器相同的透视相机 + 逐层视差模型，
 自后向前 alpha 合成，并叠加随视角变化的镭射 foil 与星光，产出训练用 GT 帧。

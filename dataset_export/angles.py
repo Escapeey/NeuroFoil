@@ -1,4 +1,8 @@
-"""视角采样与 GT npz 存取（与需求说明书 §3.3 ±45° 视角约定对齐）。
+"""视角采样与 GT npz 存取。
+
+视角域（D4 定稿，与 HoloForge 参考姿态集一致）：**yaw ±45°、pitch ±30°**。
+管线角度元组沿用 ``(th, ph) = (pitch, yaw)`` 顺序（与 synthetic_gt 相机 R_x(θ)·R_y(φ)
+一致）；本模块按轴分别采样 / 归一化：第 0 列 pitch÷30、第 1 列 yaw÷45 → [-1,1]。
 
 本模块只负责「角度 / 文件」层面的数据工程，不涉及 torch 逐像素采样
 （后者见 training/pixel_dataset.py）。
@@ -8,27 +12,47 @@ from __future__ import annotations
 
 import numpy as np
 
-from .synthetic_gt import MAX_ANGLE_DEG
+from .holo_gt import PITCH_MAX_DEG, YAW_MAX_DEG
 
-ANGLE_RANGE = MAX_ANGLE_DEG  # ±45°
+# 按轴视角域（度）。元组顺序 (pitch, yaw)。
+PITCH_RANGE = PITCH_MAX_DEG   # ±30°
+YAW_RANGE = YAW_MAX_DEG       # ±45°
+_AXIS_RANGE = np.array([PITCH_RANGE, YAW_RANGE], dtype=np.float32)
+
+# 兼容旧引用（synthetic/skill 的单一范围）：取 yaw 域 ±45°。
+ANGLE_RANGE = YAW_RANGE
 
 
 def angles_to_norm(angles_deg: np.ndarray) -> np.ndarray:
-    """角度（度）→ 归一化 [-1,1]。"""
-    return np.asarray(angles_deg, dtype=np.float32) / ANGLE_RANGE
+    """角度（度，(pitch,yaw)）→ 按轴归一化 [-1,1]（pitch÷30、yaw÷45）。"""
+    return np.asarray(angles_deg, dtype=np.float32) / _AXIS_RANGE
 
 
 def sample_train_angles(n: int, seed: int = 0) -> np.ndarray:
-    """训练视角：均匀随机采样 (θ, φ) ∈ ±45°。返回 (n, 2) 度。"""
+    """训练视角：均匀随机采样 (pitch∈±30°, yaw∈±45°)。返回 (n, 2) 度。"""
     rng = np.random.default_rng(seed)
-    return (rng.random((n, 2)) * 2.0 - 1.0) * ANGLE_RANGE
+    return ((rng.random((n, 2)) * 2.0 - 1.0) * _AXIS_RANGE).astype(np.float32)
 
 
 def sample_val_angles(k: int = 5) -> np.ndarray:
-    """验证视角：规则网格 k×k（检验未见角度的插值泛化）。返回 (k*k, 2) 度。"""
-    lin = np.linspace(-ANGLE_RANGE, ANGLE_RANGE, k)
-    th, ph = np.meshgrid(lin, lin)
+    """验证视角：规则网格 k×k（pitch±30 × yaw±45，检验插值泛化）。返回 (k*k, 2) 度。"""
+    pit = np.linspace(-PITCH_RANGE, PITCH_RANGE, k)
+    yaw = np.linspace(-YAW_RANGE, YAW_RANGE, k)
+    th, ph = np.meshgrid(pit, yaw)
     return np.stack([th.ravel(), ph.ravel()], axis=-1).astype(np.float32)
+
+
+def sample_grid_angles(step: float = 1.0) -> np.ndarray:
+    """密集规则网格：以 ``step`` 度为步长铺满 pitch±30 × yaw±45 整个视角域。
+
+    返回 (N,2) 度，元组 (pitch,yaw)；行优先（外层 pitch、内层 yaw），便于按行=_pitch、
+    列=yaw 拼网格图。step=1.0 → yaw 91（-45..45）× pitch 61（-30..30）= **5551 帧**，
+    每个整数角度都有训练样本（替代稀疏随机采样）。
+    """
+    yaw = np.arange(-YAW_RANGE, YAW_RANGE + 1e-6, step)
+    pit = np.arange(-PITCH_RANGE, PITCH_RANGE + 1e-6, step)
+    pp, yy = np.meshgrid(pit, yaw, indexing="ij")  # pp[i,j]=pit[i], yy[i,j]=yaw[j]
+    return np.stack([pp.ravel(), yy.ravel()], axis=-1).astype(np.float32)
 
 
 def save_dataset(path, angles_deg: np.ndarray, images: np.ndarray) -> None:

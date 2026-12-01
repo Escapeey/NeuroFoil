@@ -1,12 +1,18 @@
-"""神经纹理 + MLP 模型（需求说明书 §3.2 冻结架构）。
+"""神经纹理 + 逐像素 MLP（1×1 卷积形式）模型。
 
-- 一张可学习的 4 通道潜特征纹理 F ∈ R^{4×H×W}（神经纹理，隐式编码外观与深度）。
-- 一个小型 MLP：输入 8 维（4 特征 + 2 uv + 2 视角），输出逐像素 RGBA。
-- 特征纹理与 MLP 权重在同一反向传播中联合优化。
+架构（用户定稿 2026-12-01；8 入参契约不变：4 特征 + 2 uv + 2 视角）：
+  Conv1x1(8→32) + SiLU → Conv1x1(32→32) + SiLU → Conv1x1(32→16) + SiLU
+  → Conv1x1(16→4) + Sigmoid
+- 像素间无耦合、空间权重共享 ⇒ 逐像素 Linear ≡ 1×1 Conv2d（同权重同函数）。
+- 一张可学习的 4 通道潜特征纹理 F（神经纹理），与 conv 权重联合优化。
+- 两条等价前向路径：
+  * forward(uv, angle)     随机像素训练路径 (N,8) → (1,8,N,1) → conv 堆栈 → (N,4)
+  * forward_map / render   整帧推理路径：特征纹理上采样 ⊕ uv ⊕ 视角广播
+                           → (B,8,H,W) → conv 堆栈 → (B,4,H,W)（部署友好）
 
-输入约定（与 gt_holo.py 对齐）：
-  - uv ∈ [0,1]²（v=1 为卡片顶部）
-  - 视角 (theta_n, phi_n) ∈ [-1,1]²，由角度（度）除以 45° 归一化得到
+输入约定（与 holo_gt.py / pixel_dataset.py 对齐）：
+  - uv ∈ [0,1]²（v=1 为卡片顶部，y=0 在底边；GPU 实测约定）
+  - 视角 (theta_n, phi_n) ∈ [-1,1]²，按轴归一化：pitch÷30、yaw÷45（见 angles.angles_to_norm）
 """
 
 from __future__ import annotations
@@ -17,34 +23,35 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+DEFAULT_HIDDEN_DIMS = (32, 32, 16)
+
 
 class NeuralCard(nn.Module):
-    """可学习特征纹理 + 逐像素 MLP。
+    """可学习特征纹理 + 逐像素 MLP（1×1 conv 堆栈，SiLU×3 + Sigmoid）。
 
-    fourier_octaves=0 时保持需求说明书冻结的 8 入参（4 特征 + 2 uv + 2 视角）；
-    >0 时对 uv 额外拼接触发傅里叶位置编码（每八度 4 维 sin/cos），
-    用于对抗光滑 MLP 的谱偏置、拟合文字/线稿等高频细节（需求 §5.1 遗留事项）。
+    fourier_octaves=0 时保持冻结的 8 入参（4 特征 + 2 uv + 2 视角）；
+    >0 时对 uv 额外拼接傅里叶位置编码（每八度 4 维 sin/cos），
+    用于对抗光滑网络的谱偏置、拟合高频细节（需求 §5.1 遗留事项，ablation 用）。
     """
 
-    def __init__(self, feat_res: int = 128, mlp_width: int = 32,
-                 n_hidden: int = 2, act: str = "relu",
+    def __init__(self, feat_res: int = 128,
+                 hidden_dims: tuple[int, ...] = DEFAULT_HIDDEN_DIMS,
                  fourier_octaves: int = 0):
         super().__init__()
         self.feat_res = feat_res
-        self.mlp_width = mlp_width
+        self.hidden_dims = tuple(int(d) for d in hidden_dims)
         self.fourier_octaves = fourier_octaves
         # 4 通道潜特征纹理（体积主导项）
         self.feature = nn.Parameter(torch.randn(4, feat_res, feat_res) * 0.1)
 
         uv_dim = 2 + 4 * fourier_octaves   # 原始 uv + 每八度 4 维 sin/cos
-        in_dim = 4 + uv_dim + 2            # 4 特征 + uv(编码后) + 2 视角
+        self.in_dim = 4 + uv_dim + 2       # 4 特征 + uv(编码后) + 2 视角
+        dims = [self.in_dim, *self.hidden_dims, 4]
         layers: list[nn.Module] = []
-        for _ in range(n_hidden):
-            layers.append(nn.Linear(in_dim, mlp_width))
-            layers.append(nn.ReLU() if act == "relu" else nn.SiLU())
-            in_dim = mlp_width
-        layers.append(nn.Linear(in_dim, 4))
-        self.mlp = nn.Sequential(*layers)
+        for i in range(len(dims) - 1):
+            layers.append(nn.Conv2d(dims[i], dims[i + 1], kernel_size=1))
+            layers.append(nn.SiLU() if i < len(dims) - 2 else nn.Sigmoid())
+        self.net = nn.Sequential(*layers)
 
     # ------------------------------------------------------------------
     def _sample_feature(self, uv: torch.Tensor) -> torch.Tensor:
@@ -73,8 +80,13 @@ class NeuralCard(nn.Module):
             parts.append(torch.cos(freq * uv))
         return torch.cat(parts, dim=-1)
 
+    # ------------------------------------------------------------------
+    def forward_map(self, x: torch.Tensor) -> torch.Tensor:
+        """整帧前向：(B, in_dim, H, W) → (B, 4, H, W) RGBA ∈ [0,1]。"""
+        return self.net(x)
+
     def forward(self, uv: torch.Tensor, angle: torch.Tensor) -> torch.Tensor:
-        """逐像素前向。
+        """逐像素前向（训练随机像素路径），与 forward_map 数学等价。
 
         uv:    (N, 2) ∈ [0,1]²
         angle: (2,) 或 (N, 2)，归一化视角 [theta_n, phi_n] ∈ [-1,1]²
@@ -83,26 +95,40 @@ class NeuralCard(nn.Module):
         feat = self._sample_feature(uv)               # (N, 4)
         if angle.dim() == 1:
             angle = angle.unsqueeze(0).expand(uv.shape[0], -1)
-        uv_enc = self._encode_uv(uv)
-        x = torch.cat([feat, uv_enc, angle], dim=-1)  # (N, in_dim)
-        return torch.sigmoid(self.mlp(x))             # (N, 4)
+        x = torch.cat([feat, self._encode_uv(uv), angle], dim=-1)  # (N, in_dim)
+        n = x.shape[0]
+        out = self.net(x.t().reshape(1, self.in_dim, n, 1))        # (1, 4, N, 1)
+        return out[0, :, :, 0].t()                                  # (N, 4)
 
     # ------------------------------------------------------------------
     @torch.no_grad()
     def render(self, theta_n: float, phi_n: float,
-               res: int = 512) -> torch.Tensor:
-        """渲染整帧 (res, res, 4) 浮点 RGBA，用于评估 / 查看器。"""
-        yy, xx = torch.meshgrid(
-            torch.linspace(0.5 / res, 1.0 - 0.5 / res, res),
-            torch.linspace(0.5 / res, 1.0 - 0.5 / res, res),
-            indexing="ij",
-        )
-        uv = torch.stack([xx.reshape(-1), yy.reshape(-1)], dim=-1)  # (res², 2)
-        angle = torch.tensor([theta_n, phi_n], dtype=uv.dtype)
-        rgba = self.forward(uv, angle)                              # (res², 4)
-        return rgba.reshape(res, res, 4)
+               res: int = 512, size: tuple[int, int] | None = None) -> torch.Tensor:
+        """整帧渲染 (H, W, 4) 浮点 RGBA（整帧 conv 路径），用于评估 / 查看器 / 延迟基准。
+
+        ``size=(W,H)`` 给定时按矩形渲染（与 GT 原生宽高比一致）；否则 res×res 方形。
+        uv 朝向 v=1 在顶（与 pixel_dataset / holo_gt 一致）。
+        特征纹理经 grid_sample 上采样到目标分辨率，与逐像素路径采样方式逐点一致。
+        """
+        w, h = (int(size[0]), int(size[1])) if size is not None else (res, res)
+        dev = self.feature.device
+        uv = make_uv_grid_wh(w, h).to(dev)               # (H*W, 2)
+        grid = (uv * 2.0 - 1.0).reshape(1, h, w, 2)
+        feat = F.grid_sample(self.feature.unsqueeze(0), grid, mode="bilinear",
+                             padding_mode="border", align_corners=True)  # (1,4,h,w)
+        uv_enc = (self._encode_uv(uv).reshape(h, w, -1)
+                  .permute(2, 0, 1).unsqueeze(0))        # (1, uv_dim, h, w)
+        angle = torch.tensor([theta_n, phi_n], dtype=uv.dtype, device=dev)
+        angle = angle.view(1, 2, 1, 1).expand(1, 2, h, w)
+        x = torch.cat([feat, uv_enc, angle], dim=1)      # (1, in_dim, h, w)
+        return self.forward_map(x)[0].permute(1, 2, 0)   # (h, w, 4)
 
     # ------------------------------------------------------------------
+    def layer_dims(self) -> list[int]:
+        """各 conv 层维度，如 [8, 32, 32, 16, 4]（供 FLOPs 统计）。"""
+        convs = [m for m in self.net if isinstance(m, nn.Conv2d)]
+        return [c.in_channels for c in convs] + [convs[-1].out_channels]
+
     def n_params(self) -> int:
         return sum(p.numel() for p in self.parameters())
 
@@ -111,11 +137,18 @@ class NeuralCard(nn.Module):
         return sum(p.numel() * 4 for p in self.parameters())
 
 
+def make_uv_grid_wh(w: int, h: int) -> torch.Tensor:
+    """生成 (h*w, 2) 的 uv 网格：u=(x+0.5)/w、v=1-(y+0.5)/h，∈[0,1]。
+
+    行优先（像素索引 = y*w+x），顶行 v≈1（y=0 在底边）——与 holo_gt.uv_grid_wh /
+    pixel_dataset.uv_grid 逐像素对齐，保证训练采样与整帧重建朝向一致。
+    """
+    xs = (torch.arange(w, dtype=torch.float32) + 0.5) / w
+    ys = (torch.arange(h, dtype=torch.float32) + 0.5) / h
+    vv, uu = torch.meshgrid(1.0 - ys, xs, indexing="ij")
+    return torch.stack([uu.reshape(-1), vv.reshape(-1)], dim=-1)
+
+
 def make_uv_grid(res: int) -> torch.Tensor:
-    """生成 (res*res, 2) 的 uv 网格，u=x、v=y，∈[0,1]。"""
-    yy, xx = torch.meshgrid(
-        torch.linspace(0.5 / res, 1.0 - 0.5 / res, res),
-        torch.linspace(0.5 / res, 1.0 - 0.5 / res, res),
-        indexing="ij",
-    )
-    return torch.stack([xx.reshape(-1), yy.reshape(-1)], dim=-1)
+    """方形 (res*res, 2) uv 网格（兼容旧调用）；等价 ``make_uv_grid_wh(res,res)``。"""
+    return make_uv_grid_wh(res, res)

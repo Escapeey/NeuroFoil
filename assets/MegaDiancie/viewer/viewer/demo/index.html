@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>HoloForge</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="./" aria-label="HoloForge">HOLOFORGE</a>
+    <span id="edition" class="edition"></span>
+  </header>
+
+  <main>
+    <section class="identity" aria-labelledby="card-title">
+      <p id="subtitle" class="kicker">COLLECTIBLE CARD</p>
+      <h1 id="card-title">CARD TITLE</h1>
+      <p id="collection" class="collection"></p>
+
+      <div class="pickers" aria-label="模型与特效选择">
+        <label class="picker">
+          <span>模型 MODEL</span>
+          <select id="model-select"></select>
+        </label>
+        <label class="picker">
+          <span>特效 EFFECT</span>
+          <select id="effect-select"></select>
+        </label>
+        <span id="pick-note" role="alert" hidden></span>
+      </div>
+
+      <div class="effect-info">
+        <p id="effect-name" class="effect-name"></p>
+        <p id="effect-desc" class="effect-desc"></p>
+      </div>
+
+      <div class="actions" aria-label="Card actions">
+        <button id="auto" type="button" aria-pressed="false">AUTO</button>
+        <button id="gyro" type="button" aria-pressed="false">GYRO</button>
+        <span id="gyro-note" role="status" hidden></span>
+        <button id="flip" type="button">FLIP</button>
+        <button id="reset" type="button">RESET</button>
+        <button id="save" type="button">SAVE</button>
+        <button id="full" type="button" aria-pressed="false">FULL</button>
+      </div>
+    </section>
+
+    <section class="display" aria-label="Interactive holographic card">
+      <div id="stage" tabindex="0" role="img" aria-label="拖拽旋转卡片，滚轮缩放，F 翻面，R 复位。">
+        <div id="loading" role="status">LOADING</div>
+      </div>
+      <output id="view-label" class="view-label">FRONT</output>
+      <div id="fs-ui">
+        <button id="fs-exit" type="button" aria-label="退出全屏">✕ EXIT</button>
+        <button id="fs-gyro" type="button" aria-pressed="false" aria-label="切换陀螺仪">GYRO</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="controls" aria-label="Card controls">
+    <label>
+      <span><span id="foil-label">FOIL</span> <output id="foil-value">65%</output></span>
+      <input id="foil" type="range" min="0" max="1.2" step="0.01" value="0.65">
+    </label>
+    <label>
+      <span>SUBJECT SCALE <output id="scale-value">1.12</output></span>
+      <input id="scale" type="range" min="1" max="1.7" step="0.01" value="1.12">
+    </label>
+    <label>
+      <span>SUBJECT DEPTH <output id="depth-value">0.40</output></span>
+      <input id="depth" type="range" min="0" max="0.8" step="0.01" value="0.4">
+    </label>
+    <label>
+      <span>BACKGROUND DEPTH <output id="bg-depth-value">−0.25</output></span>
+      <input id="bg-depth" type="range" min="-0.65" max="0" step="0.01" value="-0.25">
+    </label>
+    <label>
+      <span>VIEW YAW <output id="yaw-value">-7°</output></span>
+      <input id="yaw" type="range" min="-45" max="45" step="1" value="-7">
+    </label>
+    <label>
+      <span>VIEW PITCH <output id="pitch-value">1°</output></span>
+      <input id="pitch" type="range" min="-30" max="30" step="1" value="1">
+    </label>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
