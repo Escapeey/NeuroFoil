@@ -87,6 +87,11 @@ class CardLayout:
     def val_npz(self) -> Path:
         return self.dataset / "val.npz"
 
+    @property
+    def val_offgrid_npz(self) -> Path:
+        """纯网格外验证集（与 1° 训练网格零交集，见 angles.sample_val_offgrid）。"""
+        return self.dataset / "val_offgrid.npz"
+
     # --- outputs 产物 ---
     def model_dir(self, tag: str) -> Path:
         return self.outputs / tag

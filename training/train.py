@@ -63,12 +63,18 @@ def run_training(train_ds: PixelDataset, val_ds: PixelDataset,
                  feat_res: int, hidden_dims: tuple[int, ...] = DEFAULT_HIDDEN_DIMS,
                  fourier_octaves: int = 0, steps: int = 2000, lr: float = 1e-3,
                  batch: int = 8192, eval_every: int = 500, seed: int = 0,
-                 device: torch.device = None, quiet: bool = False) -> dict:
-    """训练并返回最终指标。"""
+                 device: torch.device = None, quiet: bool = False,
+                 out_dir: str | None = None, view_warp: bool = False) -> dict:
+    """训练并返回最终指标。
+
+    ``out_dir`` 给定时每次评估都落盘 model.pt + metrics.json（长 run 中断保命，
+    也便于外部查看进度）；为 None 时只由调用方在结束后保存。
+    """
     device = device or torch.device("cpu")
     torch.manual_seed(seed)
     model = NeuralCard(feat_res=feat_res, hidden_dims=hidden_dims,
-                       fourier_octaves=fourier_octaves).to(device)
+                       fourier_octaves=fourier_octaves,
+                       view_warp=view_warp).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     rng = torch.Generator(device=device).manual_seed(seed)
 
@@ -91,6 +97,17 @@ def run_training(train_ds: PixelDataset, val_ds: PixelDataset,
             m["step"] = step
             m["train_loss"] = float(np.mean(loss_hist[-eval_every:]))
             evals.append(m)
+            if out_dir:
+                os.makedirs(out_dir, exist_ok=True)
+                torch.save(model.state_dict(), os.path.join(out_dir, "model.pt"))
+                with open(os.path.join(out_dir, "metrics.json"), "w", encoding="utf-8") as f:
+                    json.dump({"step": step, "feat_res": feat_res,
+                               "hidden_dims": list(model.hidden_dims),
+                               "view_warp": view_warp,
+                               "n_params": model.n_params(),
+                               "model_bytes": model.model_bytes(),
+                               "elapsed_s": time.time() - t0, "evals": evals},
+                              f, indent=2, ensure_ascii=False)
             if not quiet:
                 print(f"[step {step:6d}] loss={m['train_loss']:.4f} "
                       f"val PSNR={m['psnr_mean']:.2f}dB SSIM={m['ssim_mean']:.4f} "
@@ -101,6 +118,7 @@ def run_training(train_ds: PixelDataset, val_ds: PixelDataset,
         "model": model,
         "feat_res": feat_res,
         "hidden_dims": list(model.hidden_dims),
+        "view_warp": view_warp,
         "n_params": model.n_params(),
         "model_bytes": model.model_bytes(),
         "final_psnr": final["psnr_mean"],
@@ -125,6 +143,8 @@ def main() -> None:
                     help="隐藏层宽度（逗号分隔）；默认 32,32,16 = 用户定稿架构")
     ap.add_argument("--fourier-octaves", type=int, default=0,
                     help="uv 傅里叶位置编码八度数（0=冻结 8 入参）")
+    ap.add_argument("--view-warp", action="store_true",
+                    help="开启旋钮③：采样坐标 uv'=uv+angle@W（W 零初始化，+4 参数）")
     ap.add_argument("--steps", type=int, default=2000)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--batch", type=int, default=8192)
@@ -134,10 +154,14 @@ def main() -> None:
 
     layout = CardLayout(args.card, args.root)
     train_npz = args.train_npz or layout.train_npz
-    val_npz = args.val_npz or layout.val_npz
+    # 默认优先纯网格外验证集：val.npz 的 linspace 网格与 1° 训练网格有 15/25 帧重合，
+    # 会静默抬高验证指标（见 angles.sample_val_offgrid）。显式 --val-npz 可覆盖。
+    val_npz = args.val_npz or (layout.val_offgrid_npz
+                               if layout.val_offgrid_npz.exists() else layout.val_npz)
     out_dir = args.out or str(layout.model_dir(args.tag))
 
     device = torch.device("cpu")
+    print(f"训练集 {train_npz}\n验证集 {val_npz}", flush=True)
     train_ds = load_dataset(train_npz, device)
     val_ds = load_dataset(val_npz, device)
 
@@ -148,6 +172,7 @@ def main() -> None:
         fourier_octaves=args.fourier_octaves,
         steps=args.steps, lr=args.lr, batch=args.batch,
         eval_every=args.eval_every, seed=args.seed, device=device,
+        out_dir=out_dir, view_warp=args.view_warp,
     )
 
     print(f"\n=== 结果 ===")
@@ -163,6 +188,7 @@ def main() -> None:
                 "feat_res": result["feat_res"],
                 "hidden_dims": result["hidden_dims"],
                 "fourier_octaves": args.fourier_octaves,
+                "view_warp": args.view_warp,
                 "n_params": result["n_params"],
                 "model_bytes": result["model_bytes"],
                 "final_psnr": result["final_psnr"],

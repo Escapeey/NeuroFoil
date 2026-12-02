@@ -64,13 +64,32 @@ def _load_ref_rgb(path: Path) -> np.ndarray:
     return rgb * al + (1.0 - al)  # 白底
 
 
+def _bloom_off_captures(poses: list[dict], foil_default: float) -> list[dict]:
+    """筛出可用于 GT 校准的参考帧：bloom-off 且箔面强度为包默认值。
+
+    两代 poses.json 的 ``bloom`` 口径不同：v0.3.x 是布尔（``false`` = off），
+    v0.5.x 是字符串（``"off"`` / ``"on"``）。直接写 ``not c["bloom"]`` 会把
+    ``"off"`` 判成真 → 新卡一张都筛不出来，却仍报“校准通过”。故显式归一。
+    另外排除箔面强度非默认的基准帧（如 ``pose-00_y0_p0_foil0.png``，intensity=0），
+    否则会拿 FOIL=0 的图去比 FOIL=0.7 的渲染。
+    """
+    def is_off(c: dict) -> bool:
+        b = c.get("bloom")
+        return b is False or b == 0 or (isinstance(b, str) and b.lower() == "off")
+
+    return [c for c in poses if is_off(c)
+            and abs(float(c.get("intensity", foil_default)) - foil_default) < 1e-9]
+
+
 def validate(card: str = "MegaDiancie", root: str = "assets",
              pose: int | None = None, save: bool = False,
              inset: float = 8.0) -> list[dict]:
     gt = HoloGT(card, root)
     ref_dir = Path(root) / card / "reference"
     poses = json.loads((ref_dir / "poses.json").read_text(encoding="utf-8"))["captures"]
-    off = [c for c in poses if not c["bloom"]]
+    off = _bloom_off_captures(poses, gt.foil_default)
+    if not off:
+        raise ValueError(f"{card}: 没有可用的 bloom-off 参考帧（检查 poses.json 的 bloom 字段口径）")
     mask, bbox = _face_mask(gt, inset)
     x0, y0, x1, y1 = bbox
     ys, xs = np.mgrid[y0:y1, x0:x1]
@@ -84,8 +103,7 @@ def validate(card: str = "MegaDiancie", root: str = "assets",
         out_dir.mkdir(parents=True, exist_ok=True)
 
     rows = []
-    for c in off:
-        idx = off.index(c)
+    for idx, c in enumerate(off):
         if pose is not None and idx != pose:
             continue
         yaw, pitch = float(c["yaw"]), float(c["pitch"])

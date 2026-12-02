@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "pikachu-boba",
+  "title": "皮卡丘 · 珍珠奶茶",
+  "subtitle": "整幅原图 · 平面卡",
+  "technique": "无分层 · 无视差",
+  "tagline": "原图即卡面 · 只叠特效",
+  "edition": "001 / 001",
+  "collection": "HOLO CARD STUDIO · 平面卡示例",
+  "description": "一张平面卡：整幅图原样贴到卡面，没有主体抠图、线稿、文字与视差深度，只等特效叠加。底色换成天蓝、上下补边到 2:3（tools/flat_source.py），主体不缩放不裁切。",
+  "order": 4,
+  "flat": true,
+  "geometry": {
+    "file": "card.glb",
+    "width": 6.3,
+    "height": 9.45,
+    "thickness": 0.045,
+    "radius": 0.2
+  },
+  "roles": [
+    "web_front",
+    "web_edge",
+    "web_back",
+    "web_gold"
+  ],
+  "layers": {
+    "subject": "layers/subject.png",
+    "background": "layers/background.png",
+    "text": "layers/text.png",
+    "lineart": "layers/lineart.png",
+    "back": "layers/back.png"
+  },
+  "backPrint": false,
+  "size": [
+    863,
+    1295
+  ],
+  "parallax": {
+    "subjectScale": 1.0,
+    "subjectDepth": 0.0,
+    "backgroundDepth": 0.0
+  },
+  "safeArea": {
+    "scale": 1.0,
+    "offset": [
+      0.0,
+      0.0
+    ]
+  }
+}

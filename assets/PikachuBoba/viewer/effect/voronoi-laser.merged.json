@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "voronoi-laser",
+  "name": "镭射晶格",
+  "nameEn": "Voronoi Laser",
+  "description": "超大沃罗诺伊晶格（格宽 3.3 倍卡面、环径约 1.9 倍卡宽）：环心轻微随机抖动 + 较大视角滑移，蓝→绿→品红环带随视角明显滑动，极限倾角可见邻环弧段；满浓度环色 + 中性灰 ramp + overlay 混色：环外恒等不扰画面。移植自 Blender 节点图（BV1UuLU6sEnB），观感参数由用户滑条调参定稿（v0.3.2 烘焙）；v0.3.4 按 NeuroFoil 交接 v3.2 把 knee 0.7→0.55，环带内移收窄（半径 0.80–1.06 卡宽、带宽约 0.27 卡宽）。",
+  "order": 6,
+  "intensity": {
+    "label": "FOIL",
+    "default": 0.7,
+    "min": 0,
+    "max": 1.2,
+    "format": "percent"
+  },
+  "foil": {
+    "field": {
+      "type": "voronoi",
+      "frequency": 0.3,
+      "randomness": 0.24,
+      "smooth": 0,
+      "viewShift": 0.89,
+      "addX": 0,
+      "knee": 0.55
+    },
+    "phase": {
+      "stretch": 1,
+      "noiseScale": 140,
+      "noiseAmount": 0.07,
+      "offset": -0.035
+    },
+    "ramp": [
+      [0, "#808080"],
+      [0.5919, "#808080"],
+      [0.6156, "#00d0ff"],
+      [0.662, "#0030ff"],
+      [0.7082, "#8a00e6"],
+      [0.7556, "#ff0048"],
+      [0.802, "#ffa800"],
+      [0.8482, "#22e63c"],
+      [0.8719, "#808080"],
+      [1, "#808080"]
+    ],
+    "blend": "overlay",
+    "opacity": {
+      "subject": 1,
+      "background": 1,
+      "frame": 1
+    }
+  },
+  "text": {
+    "mode": "foil",
+    "foil": 0.5
+  },
+  "glints": [
+    {
+      "type": "sweep",
+      "dir": [
+        0.83,
+        0.35
+      ],
+      "viewShift": [
+        1.8,
+        0.9
+      ],
+      "sharpness": 16,
+      "gain": 0.22,
+      "tint": "foil"
+    },
+    {
+      "type": "sparkle",
+      "color": "#bfe6ff",
+      "density": 120,
+      "threshold": 0.9,
+      "gain": 0.35,
+      "maskSubject": 0.6
+    }
+  ],
+  "edge": {
+    "base": "#8a93a6",
+    "foilMix": 0.4,
+    "foilMixGain": 0.15,
+    "shade": [
+      0.85,
+      0.16
+    ],
+    "source": "field"
+  },
+  "back": {
+    "paper": "#eef1f5",
+    "ink": "#1a2233",
+    "pattern": {
+      "type": "grid",
+      "scale": 60,
+      "amount": 0.18,
+      "color": "#ffffff"
+    },
+    "border": {
+      "at": 0.455,
+      "color": "foil",
+      "level": 0.7
+    },
+    "sheen": 0.15
+  },
+  "gold": "#bfa26b",
+  "bloom": {
+    "strength": 0.3,
+    "radius": 0.4,
+    "threshold": 1
+  }
+}

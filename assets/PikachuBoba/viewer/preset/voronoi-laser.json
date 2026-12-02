@@ -1,0 +1,43 @@
+{
+  "id": "voronoi-laser",
+  "foil": {
+    "field": {
+      "type": "voronoi",
+      "frequency": 0.3,
+      "randomness": 0.24,
+      "smooth": 0,
+      "viewShift": 0.89,
+      "addX": 0,
+      "knee": 0.55
+    },
+    "phase": {
+      "stretch": 1,
+      "noiseScale": 140,
+      "noiseAmount": 0.07,
+      "offset": -0.035
+    },
+    "ramp": [
+      [0, "#808080"],
+      [0.5919, "#808080"],
+      [0.6156, "#00d0ff"],
+      [0.662, "#0030ff"],
+      [0.7082, "#8a00e6"],
+      [0.7556, "#ff0048"],
+      [0.802, "#ffa800"],
+      [0.8482, "#22e63c"],
+      [0.8719, "#808080"],
+      [1, "#808080"]
+    ],
+    "blend": "overlay",
+    "opacity": {
+      "subject": 1,
+      "background": 1,
+      "frame": 1
+    }
+  },
+  "bloom": {
+    "strength": 0.3,
+    "radius": 0.4,
+    "threshold": 1
+  }
+}

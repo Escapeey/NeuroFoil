@@ -36,13 +36,20 @@ class NeuralCard(nn.Module):
 
     def __init__(self, feat_res: int = 128,
                  hidden_dims: tuple[int, ...] = DEFAULT_HIDDEN_DIMS,
-                 fourier_octaves: int = 0):
+                 fourier_octaves: int = 0,
+                 view_warp: bool = False):
         super().__init__()
         self.feat_res = feat_res
         self.hidden_dims = tuple(int(d) for d in hidden_dims)
         self.fourier_octaves = fourier_octaves
+        self.view_warp = view_warp
         # 4 通道潜特征纹理（体积主导项）
         self.feature = nn.Parameter(torch.randn(4, feat_res, feat_res) * 0.1)
+        # 可选视角 warp（默认关，基线逐字节不变）：采样坐标 uv' = uv + angle @ W。
+        # 把"随视角平移"挪到采样处，latent 存卡对齐结构、MLP 只解残余角度变化。
+        # W 初始 0 ⇒ 开启瞬间也等价基线；2×2=4 参数，延迟可忽略。8 入参契约不变。
+        if view_warp:
+            self.warp = nn.Parameter(torch.zeros(2, 2))
 
         uv_dim = 2 + 4 * fourier_octaves   # 原始 uv + 每八度 4 维 sin/cos
         self.in_dim = 4 + uv_dim + 2       # 4 特征 + uv(编码后) + 2 视角
@@ -65,6 +72,15 @@ class NeuralCard(nn.Module):
         out = F.grid_sample(feat, grid, mode="bilinear",
                             padding_mode="border", align_corners=True)  # (1, 4, N, 1)
         return out[0, :, :, 0].t()                    # (N, 4)
+
+    def _warp_uv(self, uv: torch.Tensor, angle: torch.Tensor) -> torch.Tensor:
+        """视角 warp 后的采样坐标 uv' = uv + angle @ W；view_warp=False 时恒等。
+
+        uv: (N,2)、angle: (N,2) 归一化视角。只改"读哪个 texel"，不改 MLP 的 uv/angle 入参。
+        """
+        if not self.view_warp:
+            return uv
+        return uv + angle @ self.warp
 
     def _encode_uv(self, uv: torch.Tensor) -> torch.Tensor:
         """uv 位置编码：原始 uv + 可选傅里叶八度（sin/cos）。
@@ -92,9 +108,9 @@ class NeuralCard(nn.Module):
         angle: (2,) 或 (N, 2)，归一化视角 [theta_n, phi_n] ∈ [-1,1]²
         返回:  (N, 4) RGBA ∈ [0,1]（sigmoid 输出）
         """
-        feat = self._sample_feature(uv)               # (N, 4)
         if angle.dim() == 1:
             angle = angle.unsqueeze(0).expand(uv.shape[0], -1)
+        feat = self._sample_feature(self._warp_uv(uv, angle))      # (N, 4)
         x = torch.cat([feat, self._encode_uv(uv), angle], dim=-1)  # (N, in_dim)
         n = x.shape[0]
         out = self.net(x.t().reshape(1, self.in_dim, n, 1))        # (1, 4, N, 1)
@@ -113,12 +129,13 @@ class NeuralCard(nn.Module):
         w, h = (int(size[0]), int(size[1])) if size is not None else (res, res)
         dev = self.feature.device
         uv = make_uv_grid_wh(w, h).to(dev)               # (H*W, 2)
-        grid = (uv * 2.0 - 1.0).reshape(1, h, w, 2)
+        angle = torch.tensor([theta_n, phi_n], dtype=uv.dtype, device=dev)
+        uv_w = self._warp_uv(uv, angle.expand(uv.shape[0], -1))
+        grid = (uv_w * 2.0 - 1.0).reshape(1, h, w, 2)
         feat = F.grid_sample(self.feature.unsqueeze(0), grid, mode="bilinear",
                              padding_mode="border", align_corners=True)  # (1,4,h,w)
         uv_enc = (self._encode_uv(uv).reshape(h, w, -1)
                   .permute(2, 0, 1).unsqueeze(0))        # (1, uv_dim, h, w)
-        angle = torch.tensor([theta_n, phi_n], dtype=uv.dtype, device=dev)
         angle = angle.view(1, 2, 1, 1).expand(1, 2, h, w)
         x = torch.cat([feat, uv_enc, angle], dim=1)      # (1, in_dim, h, w)
         return self.forward_map(x)[0].permute(1, 2, 0)   # (h, w, 4)

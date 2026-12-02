@@ -148,8 +148,13 @@ class HoloGT:
         self.viewer = self.root / "viewer"
         self.model_json = json.loads(
             (self.viewer / "model" / "model.json").read_text(encoding="utf-8"))
-        self.effect_json = json.loads(
-            (self.viewer / "effect" / "voronoi-laser.json").read_text(encoding="utf-8"))
+        # 权威参数 = 出厂包经逐卡预设深合并后的 merged（HoloForge v0.5.0+）。
+        # 读出厂包会静默拿到错误的 ramp/phase（预设只改这两处，field/glints/opacity 全继承），
+        # 且不会报错 —— 故优先 merged，无预设的卡（如 MegaDiancie）回退出厂包。
+        eff_dir = self.viewer / "effect"
+        merged = eff_dir / "voronoi-laser.merged.json"
+        self.effect_path = merged if merged.exists() else eff_dir / "voronoi-laser.json"
+        self.effect_json = json.loads(self.effect_path.read_text(encoding="utf-8"))
         self._parse_effect()
         self._parse_model()
         self._load_textures()
@@ -302,9 +307,12 @@ class HoloGT:
 
     def _foil_at(self, uv: np.ndarray, uview: np.ndarray) -> np.ndarray:
         fld = self._field(uv, uview)
-        t = fld * self.phase_stretch + self.phase_offset
+        # 与 front.glsl:12 的加法顺序逐字一致：
+        #   ramp(field(uv)*stretch + noise(uv*noiseScale)*noiseAmount + offset)
+        t = fld * self.phase_stretch
         if self.phase_noise_amount:
             t = t + _noise(uv * self.phase_noise_scale) * self.phase_noise_amount
+        t = t + self.phase_offset
         return self._ramp(t)
 
     # ------------------------------------------------------------------
